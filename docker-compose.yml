@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: voice-budget-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: voice_budget
+      POSTGRES_USER: ${DB_USERNAME:-voicebudget}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-voicebudget}
+    ports:
+      - "5432:5432"
+    volumes:
+      - voice_budget_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-voicebudget} -d voice_budget"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  voice_budget_pgdata:

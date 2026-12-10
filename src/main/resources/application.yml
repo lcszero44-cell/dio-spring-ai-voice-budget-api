@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: dio-spring-ai-voice-budget-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/voice_budget}
+    username: ${DB_USERNAME:voicebudget}
+    password: ${DB_PASSWORD:voicebudget}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:sk-placeholder}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.2
+      audio:
+        transcription:
+          options:
+            model: ${OPENAI_TRANSCRIPTION_MODEL:whisper-1}
+            language: pt
+            temperature: 0
+            response-format: text
+            prompt: >-
+              Áudio em português brasileiro contendo comandos financeiros e de orçamento pessoal.
+              As frases geralmente mencionam valores em reais, receitas ou despesas (gastei, paguei,
+              comprei, recebi, ganhei) e categorias como alimentação, transporte, moradia, lazer, saúde ou outros.
+        speech:
+          options:
+            model: ${OPENAI_SPEECH_MODEL:tts-1}
+            voice: nova
+            speed: 1.1
+            response-format: mp3
+
+server:
+  port: ${SERVER_PORT:8080}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.dio.voicebudget: INFO
+    org.springframework.ai: INFO
